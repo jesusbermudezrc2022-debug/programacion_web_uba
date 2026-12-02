@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Auxiliar: captura de una sección concreta</title>
+  <style>
+    body { margin: 0; background: #fff; }
+    iframe { display: block; border: 0; }
+  </style>
+</head>
+<body>
+  <!-- Página auxiliar (no forma parte del sitio): carga el portal en un iframe
+       del tamaño pedido y hace scroll a una sección, para capturarla con Edge
+       en modo headless.
+       Parámetros:  ?ancla=id-del-elemento  (por defecto: inicio)
+                    ?ancho=1440&alto=900
+                    ?final=1  (en vez de un ancla, ir al pie de la página) -->
+  <iframe id="f" src="../../../index.html" title="Portal"></iframe>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var ancho = params.get('ancho') || '1440';
+      var alto = params.get('alto') || '900';
+      var iframe = document.getElementById('f');
+      iframe.style.width = ancho + 'px';
+      iframe.style.height = alto + 'px';
+
+      iframe.addEventListener('load', function () {
+        setTimeout(function () {
+          var win = iframe.contentWindow;
+          var doc = iframe.contentDocument;
+          if (params.get('final')) {
+            win.scrollTo(0, doc.documentElement.scrollHeight);
+            return;
+          }
+          var destino = doc.getElementById(params.get('ancla') || 'inicio');
+          if (destino) destino.scrollIntoView({ block: 'start' });
+        }, 800);
+      });
+    })();
+  </script>
+</body>
+</html>

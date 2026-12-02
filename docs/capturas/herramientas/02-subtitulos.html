@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Auxiliar: subtítulos visibles durante la reproducción</title>
+  <style>
+    body { margin: 0; background: #fff; }
+    iframe { display: block; width: 960px; height: 720px; border: 0; }
+  </style>
+</head>
+<body>
+  <!-- Página auxiliar (no forma parte del sitio): carga el portal en un iframe,
+       rebobina el video al segundo 9 y lo pone en reproducción muda para que
+       se vean los subtítulos en español durante la reproducción. -->
+  <iframe id="f" src="../../../index.html" title="Portal con video reproduciéndose"></iframe>
+
+  <script>
+    document.getElementById('f').addEventListener('load', function () {
+      setTimeout(function () {
+        var doc = this.contentDocument;
+        var video = doc.querySelector('video');
+        if (!video) return;
+        video.muted = true;                 // por si el navegador lo exige
+        video.scrollIntoView({ block: 'center' });  // el video queda en pantalla
+        video.pause();
+        // Reintenta el salto al segundo 9 hasta que el navegador lo acepta
+        // (el cuadro decodificado y el subtítulo de ese tramo quedan estables).
+        var reintentos = 0;
+        var id = setInterval(function () {
+          video.currentTime = 9;
+          reintentos += 1;
+          if (Math.abs(video.currentTime - 9) < 0.6 || reintentos > 40) {
+            clearInterval(id);
+            video.pause();
+          }
+        }, 100);
+      }.bind(this), 1500);
+    });
+  </script>
+</body>
+</html>

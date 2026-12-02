@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Codificación y tamaño de pantalla: siempre al inicio del <head> -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Título y descripción: los dos textos que se ven en los resultados de búsqueda -->
+  <title>Introducción a la analítica de datos | Portal educativo para principiantes</title>
+  <meta name="description" content="Aprende en 4 módulos cortos qué es un dato, qué tipos de gráficos existen, cómo leer un indicador (KPI) y cómo presentar datos con buenas prácticas. Con ejemplos simples.">
+
+  <!--
+    Open Graph: controla cómo se ve el enlace cuando alguien lo comparte
+    en WhatsApp, Twitter o Facebook.
+    IMPORTANTE: og:image y og:url llevan una URL absoluta (con https://...).
+    Se completan con el dominio real después del despliegue en Vercel (Fase 4).
+  -->
+  <meta property="og:title" content="Introducción a la analítica de datos">
+  <meta property="og:description" content="4 módulos cortos para entender los datos que ves todos los días: qué es un dato, tipos de gráficos, cómo leer un KPI y buenas prácticas al presentar.">
+  <meta property="og:type" content="website">
+  <!-- TODO Fase 4: reemplazar por la URL absoluta real tras el despliegue -->
+  <meta property="og:image" content="https://TU-PROYECTO.vercel.app/assets/img/og-1200x630.png">
+  <meta property="og:url" content="https://TU-PROYECTO.vercel.app/">
+
+  <!--
+    Tipografías.
+    preconnect: avisa al navegador que va a hablar con esos servidores,
+    así pierde menos tiempo en abrir la conexión.
+    display=swap: muestra el texto con la fuente de reserva y cambia a Inter
+    cuando llegue; nunca deja la pantalla en blanco esperando la fuente.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+
+  <!--
+    Bootstrap 5.3.9 por CDN con SRI.
+    SRI (Subresource Integrity) es una huella digital: el navegador calcula la
+    huella del archivo descargado y, si no coincide con la del atributo
+    integrity, no lo aplica. Así nadie puede cambiar el CSS por camino.
+    crossorigin="anonymous" hace la petición sin cookies (requisito para SRI).
+    Va antes de nuestro styles.css para que nuestras reglas puedan sobreescribir
+    las de Bootstrap.
+  -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+        crossorigin="anonymous">
+
+  <!-- Nuestros estilos: tokens, layout con CSS Grid y componentes propios. -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!--
+    Enlace para saltar el menú.
+    Es el primer elemento enfocable con la tecla Tab, así una persona que
+    usa el teclado no tiene que recorrer toda la navegación en cada página.
+  -->
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!--
+    <header> = banner del sitio: se repite en todas las páginas.
+    Contiene el único h1 del documento.
+  -->
+  <header>
+    <h1>Introducción a la analítica de datos</h1>
+    <p>Cuatro módulos cortos para entender los datos que ves todos los días y usarlos para decidir mejor.</p>
+  </header>
+
+  <!--
+    Navegación principal con menú hamburguesa de Bootstrap (navbar-expand-lg:
+    menú colapsable hasta 992 px, y a partir de ahí siempre visible).
+    aria-label nombra el landmark para el lector de pantalla; el botón lleva
+    aria-controls (a qué menú apunta) y aria-expanded (si está abierto o no).
+    El JS de Bootstrap (sin jQuery) hace la apertura y el cambio de aria-expanded.
+  -->
+  <nav class="navbar navbar-expand-lg" aria-label="Navegación principal">
+    <div class="container">
+      <button class="navbar-toggler"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#menu-principal"
+              aria-controls="menu-principal"
+              aria-expanded="false"
+              aria-label="Menú de navegación">
+        <!-- Icono de hamburguesa dibujado por Bootstrap; el lector de pantalla lo ignora. -->
+        <span class="navbar-toggler-icon" aria-hidden="true"></span>
+      </button>
+
+      <!-- ms-auto alinea los enlaces a la derecha cuando el menú está abierto. -->
+      <div class="collapse navbar-collapse" id="menu-principal">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="#inicio">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link" href="#modulos">Módulos</a></li>
+          <li class="nav-item"><a class="nav-link" href="#multimedia">Multimedia</a></li>
+          <li class="nav-item"><a class="nav-link" href="#practica">Práctica</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!--
+    main: el contenido único de esta página.
+    tabindex="-1" permite que el enlace "Saltar al contenido" pueda
+    llevar el foco hasta ese punto (el foco no entra con Tab, solo por el salto).
+  -->
+  <main id="contenido" tabindex="-1">
+
+    <!-- Sección de entrada. aria-labelledby la identifica con su título. -->
+    <section class="container" id="inicio" aria-labelledby="inicio-t">
+      <h2 id="inicio-t">¿Por qué aprender a leer datos?</h2>
+      <p>
+        Los datos están en todos lados: en el precio del transporte público, en las
+        ventas de una heladería o en los goles de un equipo. <strong>Analítica de
+        datos</strong> es el nombre que le damos a la tarea de ordenar esos datos,
+        mirarlos con calma y sacar una conclusión útil. En este portal puedes recorrer
+        cuatro pasos. Primero, qué es
+        un dato. Después, qué tipos de gráficos existen y cuándo sirve cada uno. Luego,
+        cómo leer un indicador (KPI). Por último, cómo presentar datos sin engañar ni
+        aburrir. Cada módulo tiene una explicación corta y un ejemplo.
+      </p>
+      <!-- Imagen de portada. El alt describe la imagen para quien no puede verla. -->
+      <figure>
+        <img
+          src="assets/img/hero.svg"
+          alt="Ilustración de un gráfico de barras de tres columnas crecientes al lado de una lupa, que representa analizar datos."
+          width="960"
+          height="420">
+        <figcaption>Analizar datos es mirar cifras con un método, no adivinar.</figcaption>
+      </figure>
+    </section>
+
+    <!-- Módulos del curso: 4 artículos con su título, explicación y ejemplo. -->
+    <section class="container" id="modulos" aria-labelledby="modulos-t">
+      <h2 id="modulos-t">Módulos de aprendizaje</h2>
+
+      <!--
+        Rejilla de 12 columnas de Bootstrap, mobile-first:
+        .col-12 = una tarjeta por fila en móvil, .col-md-6 = dos desde 768 px
+        y .col-lg-4 = tres desde 992 px. row y col son contenedores de layout:
+        su único motivo es repartir las tarjetas en la rejilla.
+        h-100 hace que todas las tarjetas de la misma fila midan lo mismo.
+      -->
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="card h-100">
+            <div class="card-body">
+              <h3 class="card-title">Módulo 1: Qué es un dato</h3>
+              <p>
+                Un <strong>dato</strong> es un hecho que se puede medir, contar o
+                registrar. Dato suelto casi no dice nada; recién cobra sentido cuando lo
+                juntamos con otros y los ordenamos. Si el número 25 es la cantidad de
+                alumnos de un curso, ya es información. Analizar datos es justamente eso:
+                reunir datos parecidos, ordenarlos y buscar un patrón.
+              </p>
+              <p>
+                <strong>Ejemplo:</strong> una heladería anota las ventas de cada día. Si
+                el sábado se vendieron 120 helados y el lunes 40, el dato solo muestra
+                que los sábados la gente compra más.
+              </p>
+              <a href="#glo-dato">Ver en el glosario</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="card h-100">
+            <div class="card-body">
+              <h3 class="card-title">Módulo 2: Tipos de gráficos</h3>
+              <p>
+                Un <strong>gráfico</strong> es una imagen que representa datos con formas:
+                barras, líneas o porciones de un círculo. Elegir el gráfico correcto es la
+                mitad del trabajo. Las barras sirven para comparar; la línea, para mostrar
+                cómo cambia algo en el tiempo; el círculo, para ver qué parte representa
+                un total. Un gráfico mal elegido confunde más de lo que ayuda.
+              </p>
+              <p>
+                <strong>Ejemplo:</strong> para comparar las ventas de los últimos 6 meses,
+                un gráfico de barras se lee de un vistazo. Un círculo no serviría, porque
+                en este caso no estamos viendo partes de un total.
+              </p>
+              <a href="#glo-grafico">Ver en el glosario</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="card h-100">
+            <div class="card-body">
+              <h3 class="card-title">Módulo 3: Cómo leer un indicador (KPI)</h3>
+              <p>
+                <strong>KPI</strong> viene de <em>Key Performance Indicator</em>, que en
+                español significa indicador clave de desempeño. Es un número que una
+                empresa elige para saber si va bien: por ejemplo, el porcentaje de pedidos
+                entregados a tiempo. Para leerlo hace falta saber qué mide, tener una meta
+                de comparación y mirar la tendencia, es decir, si sube, baja o se
+                mantiene.
+              </p>
+              <p>
+                <strong>Ejemplo:</strong> si el 92 % de los pedidos llega a tiempo y la
+                meta es 95 %, el indicador dice que hay margen de mejora. El 92 % solo,
+                sin la meta, no dice nada.
+              </p>
+              <a href="#glo-kpi">Ver en el glosario</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="card h-100">
+            <div class="card-body">
+              <h3 class="card-title">Módulo 4: Buenas prácticas al presentar datos</h3>
+              <p>
+                Presentar datos es contar una historia con evidencia. Algunas reglas
+                simples: escribe el título como una conclusión, usa pocas variables por
+                gráfico e indica siempre la fuente. Evita escalas que arrancan en un
+                número raro, porque exageran diferencias mínimas. Si el público tiene que
+                adivinar qué mirar, el gráfico falló.
+              </p>
+              <p>
+                <strong>Ejemplo:</strong> en vez de "Ventas 2024", escribe "Las ventas
+                crecieron 15 % en 2024". La persona entiende el mensaje antes de mirar
+                las barras.
+              </p>
+              <a href="#glo-fuente">Ver en el glosario</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!--
+      Sección multimedia: video corto con controles nativos.
+      Dos <source> para que lo vea quien no soporte un formato; el navegador
+      elige el primero que entienda. Los subtítulos vienen en un .vtt en español
+      y la transcripción queda en texto para quien prefiere leer.
+    -->
+    <section class="container" id="multimedia" aria-labelledby="multimedia-t">
+      <h2 id="multimedia-t">Mira y escucha</h2>
+      <p>
+        En este módulo verás un video corto con la idea central de la unidad. Los
+        subtítulos están en español y, si prefieres leer, la transcripción completa
+        queda debajo.
+      </p>
+
+      <figure class="caja-video">
+        <video controls
+               preload="metadata"
+               width="1280"
+               height="720"
+               poster="assets/img/poster-video.webp"
+               aria-label="Video: los cuatro módulos del portal en 13 segundos">
+          <source src="assets/video/intro.mp4" type="video/mp4">
+          <source src="assets/video/intro.webm" type="video/webm">
+          <!-- La pista de subtítulos va antes del texto de reserva. -->
+          <track kind="subtitles"
+                 src="assets/video/intro.es.vtt"
+                 srclang="es"
+                 label="Español"
+                 default>
+          <!-- Si el navegador no puede reproducir ningún formato, muestra esto. -->
+          Tu navegador no puede reproducir este video. Prueba con Chrome, Firefox o Edge.
+        </video>
+        <figcaption>Video propio: los cuatro módulos del portal en 13 segundos.</figcaption>
+      </figure>
+
+      <h3>Transcripción</h3>
+      <p class="text-body-secondary">Mismo texto que se ve en el video, con la marca de tiempo:</p>
+      <p><strong>0:00</strong> — Introducción a la analítica de datos: cuatro módulos cortos para empezar.</p>
+      <p><strong>0:03</strong> — Módulo 1. Un dato es un hecho que se puede medir o registrar.</p>
+      <p><strong>0:05</strong> — Módulo 2. Las barras sirven para comparar y las líneas, para ver cómo cambia algo en el tiempo.</p>
+      <p><strong>0:08</strong> — Módulo 3. Un indicador o KPI solo dice algo si lo comparas con una meta.</p>
+      <p><strong>0:10</strong> — Módulo 4. Escribe el título como conclusión y coloca la fuente siempre al pie.</p>
+    </section>
+
+    <!-- Sección de práctica: gráfico en <canvas> + tabla equivalente. -->
+    <section class="container" id="practica" aria-labelledby="practica-t">
+      <h2 id="practica-t">Practica con un gráfico de barras</h2>
+      <p>
+        Un gráfico animado para que veas cómo cambian los datos cuadro por cuadro. Puedes
+        pausar la animación y, si no quieres mirarlo, los mismos números están en una
+        tabla.
+      </p>
+
+      <!-- figure = gráfico con su pie de foto (figcaption) -->
+      <figure class="caja-grafico">
+        <figcaption class="titulo-grafico">Ventas de una heladería: helados vendidos por mes</figcaption>
+
+        <!--
+          role="img" hace que el lector de pantalla trate el canvas como una imagen;
+          aria-label la describe y aria-describedby lleva a la tabla con los mismos
+          números (la alternativa accesible del gráfico).
+        -->
+        <canvas id="grafico-barras"
+                role="img"
+                aria-label="Gráfico de barras de las ventas de una heladería: suben de 40 helados en enero a 140 en junio"
+                aria-describedby="tabla-datos"></canvas>
+
+        <button id="btn-pausa" type="button" class="btn btn-primary">
+          Pausar animación
+        </button>
+      </figure>
+
+      <h3>Datos del gráfico</h3>
+      <p class="text-body-secondary">La tabla contiene exactamente los mismos números que el gráfico.</p>
+      <table class="table" id="tabla-datos">
+        <caption>Ventas de una heladería: helados vendidos por mes</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mes</th>
+            <th scope="col">Helados vendidos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Enero</th><td>40</td></tr>
+          <tr><th scope="row">Febrero</th><td>55</td></tr>
+          <tr><th scope="row">Marzo</th><td>70</td></tr>
+          <tr><th scope="row">Abril</th><td>95</td></tr>
+          <tr><th scope="row">Mayo</th><td>120</td></tr>
+          <tr><th scope="row">Junio</th><td>140</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!--
+      Sección de contacto: formulario validado en el navegador.
+      Los mensajes de error están enlazados con aria-describedby y el resultado
+      se anuncia con aria-live. No hay backend: main.js solo simula el envío.
+    -->
+    <section class="container" id="contacto" aria-labelledby="contacto-t">
+      <h2 id="contacto-t">Escríbenos</h2>
+      <p>
+        Si tienes dudas sobre un módulo, escríbenos. El formulario no envía datos reales:
+        es una simulación para practicar la validación de campos.
+      </p>
+      <p class="text-body-secondary">Los campos con <span aria-hidden="true">*</span> son obligatorios.</p>
+
+      <!--
+        needs-validation + novalidate: apaga los globos del navegador para que se
+        vean nuestros mensajes, y al enviar se chequea todo con checkValidity().
+        row y col son contenedores de layout: reparten los campos en la rejilla.
+      -->
+      <form id="form-contacto" class="row g-3 needs-validation" novalidate>
+
+        <div class="col-12 col-md-6">
+          <label for="nombre" class="form-label">Nombre y apellido <span aria-hidden="true">*</span></label>
+          <input type="text"
+                 class="form-control"
+                 id="nombre"
+                 name="nombre"
+                 required
+                 minlength="2"
+                 maxlength="60"
+                 autocomplete="name"
+                 aria-describedby="error-nombre">
+          <div class="invalid-feedback" id="error-nombre">Escribe tu nombre: entre 2 y 60 caracteres.</div>
+          <div class="valid-feedback">¡Se ve bien!</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label for="email" class="form-label">Correo electrónico <span aria-hidden="true">*</span></label>
+          <input type="email"
+                 class="form-control"
+                 id="email"
+                 name="email"
+                 required
+                 pattern="^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$"
+                 maxlength="100"
+                 autocomplete="email"
+                 aria-describedby="error-email">
+          <div class="invalid-feedback" id="error-email">Escribe un correo válido, por ejemplo ana@ejemplo.com.</div>
+          <div class="valid-feedback">¡Se ve bien!</div>
+        </div>
+
+        <div class="col-12">
+          <label for="modulo" class="form-label">Módulo que te interesa <span aria-hidden="true">*</span></label>
+          <!-- datalist = lista de sugerencias; se puede escribir o elegir -->
+          <input type="text"
+                 class="form-control"
+                 id="modulo"
+                 name="modulo"
+                 list="lista-modulos"
+                 required
+                 minlength="3"
+                 maxlength="60"
+                 placeholder="Ejemplo: Tipos de gráficos"
+                 aria-describedby="error-modulo">
+          <datalist id="lista-modulos">
+            <option value="Módulo 1: Qué es un dato"></option>
+            <option value="Módulo 2: Tipos de gráficos"></option>
+            <option value="Módulo 3: Cómo leer un indicador (KPI)"></option>
+            <option value="Módulo 4: Buenas prácticas al presentar datos"></option>
+          </datalist>
+          <div class="invalid-feedback" id="error-modulo">Elige uno de los cuatro módulos de la lista.</div>
+          <div class="valid-feedback">¡Se ve bien!</div>
+        </div>
+
+        <div class="col-12">
+          <label for="mensaje" class="form-label">Tu mensaje <span aria-hidden="true">*</span></label>
+          <textarea class="form-control"
+                    id="mensaje"
+                    name="mensaje"
+                    rows="4"
+                    required
+                    minlength="10"
+                    maxlength="500"
+                    aria-describedby="error-mensaje"></textarea>
+          <div class="invalid-feedback" id="error-mensaje">Cuéntanos tu duda: entre 10 y 500 caracteres.</div>
+          <div class="valid-feedback">¡Se ve bien!</div>
+        </div>
+
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">Enviar mensaje</button>
+        </div>
+
+        <div class="col-12">
+          <!-- role="status" + aria-live: el lector de pantalla anuncia el resultado
+               sin robarle el foco a la persona. -->
+          <div id="aviso-exito" class="alert alert-success" role="status" aria-live="polite" hidden></div>
+        </div>
+
+      </form>
+    </section>
+
+  </main>
+
+  <!--
+    <aside> = contenido complementario (complementary): no es esencial para
+    entender la página, pero la ayuda. Va fuera de <main> para que aparezca
+    como landmark propio en el lector de pantalla.
+  -->
+  <aside aria-labelledby="glosario-t">
+    <h2 id="glosario-t">Glosario y recursos</h2>
+    <!-- <dl> = lista de términos y sus definiciones -->
+    <dl>
+      <dt id="glo-dato">Dato</dt>
+      <dd>Hecho que se puede medir o registrar, como una temperatura o una venta.</dd>
+
+      <dt>Información</dt>
+      <dd>Datos ordenados y con contexto; ya sirven para tomar una decisión.</dd>
+
+      <dt id="glo-grafico">Gráfico</dt>
+      <dd>Representación visual de datos con barras, líneas o círculos.</dd>
+
+      <dt id="glo-kpi">KPI</dt>
+      <dd>Indicador clave de desempeño: el número elegido para medir si algo va bien.</dd>
+
+      <dt>Tendencia</dt>
+      <dd>Dirección en la que se mueve un número a lo largo del tiempo.</dd>
+
+      <dt id="glo-fuente">Fuente</dt>
+      <dd>De dónde salieron los datos. Siempre hay que escribirla al pie del gráfico.</dd>
+    </dl>
+  </aside>
+
+  <!-- <footer> = contentinfo: cierre del sitio, se repite en todas las páginas. -->
+  <footer>
+    <p>
+      Trabajo realizado por <strong>Jesús Bermúdez</strong> para la materia
+      Programación WEB, Universidad Bicentenaria de Aragua. Las librerías y recursos
+      usados, con sus licencias, están en
+      <a href="CREDITOS.md">CREDITOS.md</a>.
+    </p>
+    <p><a href="#inicio">Volver al inicio</a></p>
+  </footer>
+
+  <!--
+    Bootstrap 5.3.9 (bundle: JS de Bootstrap + Popper) con SRI, igual que el CSS.
+    defer hace que el navegador descargue el archivo mientras parsea el HTML y
+    lo ejecute recién al terminar la página: no bloquea el primer pintado y no
+    hace falta jQuery.
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"
+          crossorigin="anonymous"
+          defer></script>
+
+  <!--
+    Nuestros scripts con defer: se descargan en paralelo al HTML y se ejecutan
+    al terminar de parsearlo, así no bloquean el primer pintado. Los dos se
+    ejecutan en el orden en que aparecen.
+  -->
+  <script src="js/main.js" defer></script>
+  <script src="js/grafico.js" defer></script>
+</body>
+</html>

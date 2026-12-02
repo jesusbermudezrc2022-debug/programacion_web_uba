@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="titulo desc">
+  <title id="titulo">Gráfico de barras con una lupa</title>
+  <desc id="desc">Ilustración original: tres barras crecientes y una lupa que las examina.</desc>
+
+  <!-- Fondo -->
+  <rect width="960" height="420" fill="#F8FAFC"/>
+
+  <!-- Ejes del gráfico -->
+  <line x1="90" y1="340" x2="620" y2="340" stroke="#475569" stroke-width="4"/>
+  <line x1="90" y1="340" x2="90" y2="70" stroke="#475569" stroke-width="4"/>
+
+  <!-- Tres barras: representan datos que crecen -->
+  <rect x="150" y="230" width="90" height="110" rx="6" fill="#1D4ED8"/>
+  <rect x="300" y="170" width="90" height="170" rx="6" fill="#1D4ED8"/>
+  <rect x="450" y="110" width="90" height="230" rx="6" fill="#EA580C"/>
+
+  <!-- Lupa: simboliza "analizar" -->
+  <circle cx="720" cy="180" r="95" fill="#FFFFFF" stroke="#7C3AED" stroke-width="12"/>
+  <line x1="790" y1="250" x2="870" y2="330" stroke="#7C3AED" stroke-width="22" stroke-linecap="round"/>
+</svg>

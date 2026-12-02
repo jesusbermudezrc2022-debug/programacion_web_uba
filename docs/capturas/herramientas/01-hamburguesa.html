@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Auxiliar: menú hamburguesa abierto (390 px)</title>
+  <style>
+    body { margin: 0; background: #fff; }
+    iframe { display: block; width: 390px; height: 760px; border: 0; }
+  </style>
+</head>
+<body>
+  <!-- Página auxiliar (no forma parte del sitio): carga el portal en un iframe
+       de 390 px y abre el menú para poder capturarlo con Edge en modo headless. -->
+  <iframe id="f" src="../../../index.html" title="Portal a 390 px"></iframe>
+
+  <script>
+    document.getElementById('f').addEventListener('load', function () {
+      setTimeout(function () {
+        var doc = this.contentDocument;
+        var boton = doc.querySelector('.navbar-toggler');
+        if (boton) boton.click();          // abre el menú desplegable
+      }.bind(this), 1200);
+    });
+  </script>
+</body>
+</html>

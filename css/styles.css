@@ -1,0 +1,404 @@
+/* =========================================================================
+   styles.css — Identidad visual del portal
+   "Introducción a la analítica de datos"
+
+   Orden del archivo:
+     1. Tokens de identidad (:root) y reasignación de variables --bs-*
+     2. Base: tipografía, enlaces y foco visible
+     3. Enlace "Saltar al contenido"
+     4. Layout global con CSS Grid
+     5. Componentes propios (banda de título, menú, tarjetas, glosario, pie)
+     6. Respeto a prefers-reduced-motion
+   ========================================================================= */
+
+
+/* =========================================================================
+   1. TOKENS Y REASIGNACIÓN A BOOTSTRAP
+   Los tokens (--primary-color, etc.) son "las variables del diseño": si cambiamos
+   uno aquí, cambia en todo el sitio. Después traducimos esos tokens a las
+   variables --bs-* que ya usa Bootstrap, así sus componentes (botones, tarjetas,
+   menú, formularios) comparten nuestra identidad.
+   ========================================================================= */
+:root {
+
+  /* --- Colores del proyecto --- */
+  --primary-color: #1D4ED8;     /* azul principal: títulos de banda, menú, enlaces */
+  --primary-dark: #1A44BE;      /* azul más oscuro: estados hover y active */
+  --accent: #EA580C;            /* naranja de acento: gráficos y detalles (no texto) */
+  --surface: #FFFFFF;           /* fondo principal */
+  --surface-alt: #F8FAFC;       /* fondo alterno: menú y glosario */
+  --text-main: #0F172A;         /* texto de cuerpo (contraste ≈17:1) */
+  --text-muted: #475569;        /* texto secundario (contraste ≈7.4:1) */
+  --link-on-dark: #BFDBFE;      /* enlaces sobre el pie de página oscuro */
+  --focus: #7C3AED;             /* anillo de foco (contraste 5.7:1 sobre blanco) */
+
+  /* --- Tipografía y espaciado --- */
+  --font-main: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --spacing-unit: 0.5rem;       /* 8 px: base de toda la escala de espaciado */
+
+  /* --- Traducción a las variables de Bootstrap --- */
+  --bs-body-bg: var(--surface);
+  --bs-body-color: var(--text-main);
+  --bs-body-line-height: 1.6;                    /* más aire para lectura larga */
+  --bs-body-font-family: var(--font-main);
+  --bs-font-sans-serif: var(--font-main);         /* la usan botones, tarjetas y menú */
+  --bs-emphasis-color: var(--text-main);
+  --bs-emphasis-color-rgb: 15, 23, 42;
+  --bs-secondary-color: var(--text-muted);
+  --bs-secondary-color-rgb: 71, 85, 105;
+  --bs-heading-color: var(--text-main);
+  --bs-link-color: var(--primary-color);
+  --bs-link-color-rgb: 29, 78, 216;              /* los enlaces se arman con rgb(...) */
+  --bs-link-hover-color: var(--primary-dark);
+  --bs-link-hover-color-rgb: 26, 68, 190;
+  --bs-primary: var(--primary-color);
+  --bs-primary-rgb: 29, 78, 216;
+  --bs-border-radius: 0.5rem;
+  --bs-border-color: #E2E8F0;
+  --bs-border-color-translucent: rgba(15, 23, 42, 0.1);
+  --bs-focus-ring-color: rgba(124, 58, 237, 0.35);  /* anillo morado de foco */
+  --bs-focus-ring-rgb: 124, 58, 237;
+}
+
+/* --- Tarjetas de módulos: bordes suaves y sombra tenue --- */
+.card {
+  --bs-card-bg: var(--surface);
+  --bs-card-color: var(--text-main);
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Moverse y sombra más marcada al pasar el mouse o al enfocar un enlace
+   dentro de la tarjeta: así el teclado recibe la misma señal que el mouse. */
+.card:hover,
+.card:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.14);
+}
+
+/* --- Menú: reasignamos las variables que ya usa la barra de navegación --- */
+.navbar {
+  background-color: var(--surface-alt);
+  border-bottom: 1px solid var(--bs-border-color);
+  --bs-navbar-color: var(--text-muted);                    /* enlaces */
+  --bs-navbar-hover-color: var(--primary-color);
+  --bs-navbar-active-color: var(--primary-color);
+  --bs-navbar-toggler-border-color: rgba(15, 23, 42, 0.3);
+}
+
+
+/* =========================================================================
+   2. BASE: TIPOGRAFÍA, ENLACES Y FOCO VISIBLE
+   ========================================================================= */
+
+/* El body es el contenedor "position: relative" para posicionar el enlace de salto. */
+body {
+  position: relative;
+}
+
+/* Escala tipográfica del plan: 16 / 20 / 25 / 31 / 39 px.
+   clamp(valor-min, valor-preferido, valor-max) crece con la pantalla. */
+h1 { font-size: clamp(1.75rem, 1rem + 3vw, 2.4375rem); }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 1.9375rem); }
+h3 { font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5625rem); }
+
+/* Inter se carga en pesos 400, 600 y 700: sin esto, los títulos (que piden 500)
+   caerían al peso 400 y se verían poco marcados. */
+h1, h2, h3, .card-title {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Anillo de foco visible y con contraste. Con el mouse no aparece (focus-visible). */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Bootstrap dibuja el foco del menú con una sombra azul fija; la reemplazamos
+   por nuestro anillo morado para que el foco se vea igual en toda la página. */
+.nav-link:focus-visible,
+.navbar-toggler:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Al hacer clic con el mouse no queremos ningún anillo (solo aparece con tecla). */
+.navbar-toggler:focus {
+  box-shadow: none;
+}
+
+
+/* =========================================================================
+   3. ENLACE "SALTAR AL CONTENIDO"
+   Fuera de la pantalla hasta que recibe el foco con la tecla Tab.
+   Usa position: absolute para quedar fuera del flujo del CSS Grid.
+   ========================================================================= */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: var(--spacing-unit);
+  z-index: 1080;                    /* por encima del menú (Bootstrap usa 1030) */
+  padding: calc(var(--spacing-unit) * 1.5) calc(var(--spacing-unit) * 3);
+  background-color: var(--primary-color);
+  color: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 0 0 var(--bs-border-radius) var(--bs-border-radius);
+  transform: translateY(-250%);
+}
+
+.skip-link:focus {
+  transform: none;                  /* aparece pegado al borde superior */
+}
+
+
+/* =========================================================================
+   4. LAYOUT GLOBAL CON CSS GRID
+   Una sola rejilla organiza las cinco zonas de la página. En pantallas chicas
+   son cinco filas; desde 992 px (punto de quiebre "lg" de Bootstrap) el
+   glosario pasa a ser una columna a la derecha del contenido principal.
+   ========================================================================= */
+body {
+  display: grid;
+  grid-template-areas:
+    "header"
+    "nav"
+    "main"
+    "aside"
+    "footer";
+  min-height: 100vh;
+}
+
+header  { grid-area: header; }
+nav     { grid-area: nav; }
+main    { grid-area: main; }
+aside   { grid-area: aside; }
+footer  { grid-area: footer; }
+
+@media (min-width: 992px) {
+  body {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "nav    nav"
+      "main   aside"
+      "footer footer";
+  }
+}
+
+/* El contenido de cada sección va en un .container de Bootstrap (ancho máximo
+   centrado). Le damos un poquito más de aire a los lados que el valor por
+   defecto (12 px) en pantallas chicas. */
+main .container {
+  --bs-gutter-x: 2rem;
+}
+
+/* Las secciones se apilan con un espacio constante entre bloques (Flexbox). */
+main {
+  padding-block: calc(var(--spacing-unit) * 3);
+}
+
+main > section {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-unit) * 3);
+  padding-block: calc(var(--spacing-unit) * 3);
+}
+
+/* Separador tenue entre secciones. */
+main > section + section {
+  border-top: 1px solid var(--bs-border-color);
+}
+
+
+/* =========================================================================
+   5. COMPONENTES PROPIOS
+   ========================================================================= */
+
+/* --- 5.1 Banda de título (header): fondo azul y texto blanco --- */
+header {
+  padding: calc(var(--spacing-unit) * 4) calc(var(--spacing-unit) * 3);
+  background-color: var(--primary-color);
+  color: var(--surface);           /* blanco sobre azul: contraste 6.7:1 */
+}
+
+header h1 {
+  margin-bottom: var(--spacing-unit);
+  color: var(--surface);           /* los títulos heredan --bs-heading-color */
+}
+
+header p {
+  max-width: 60ch;                 /* no más de ~60 caracteres por línea */
+  margin-bottom: 0;
+}
+
+/* --- 5.2 Alineación interna de la barra de navegación (Flexbox) ---
+   Sin marca a la izquierda, el botón hamburguesa queda a la derecha en móvil.
+   ms-auto empuja la lista de enlaces a la derecha desde 992 px. */
+.navbar .navbar-toggler {
+  margin-inline-start: auto;
+}
+
+.navbar .navbar-nav {
+  margin-bottom: calc(var(--spacing-unit) * 0.5);
+}
+
+.navbar .nav-link {
+  padding-block: calc(var(--spacing-unit) * 1.25);  /* objetivo táctil ≈40 px */
+}
+
+/* --- 5.3 Tarjetas de módulos ---
+   .card-body es una columna Flex: el enlace del glosario queda alineado al
+   pie de todas las tarjetas con margin-top: auto. */
+.card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-body a {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: calc(var(--spacing-unit) * 2);
+  font-weight: 600;
+}
+
+.card p:last-of-type {
+  margin-bottom: calc(var(--spacing-unit) * 2);
+}
+
+/* --- 5.4 Imagen de portada --- */
+figure {
+  margin-bottom: 0;
+}
+
+figure img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--bs-border-radius);
+  border: 1px solid var(--bs-border-color);
+}
+
+figcaption {
+  margin-top: var(--spacing-unit);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* --- 5.5 Glosario (aside): caja de fondo claro, con más aire en desktop --- */
+aside {
+  padding: calc(var(--spacing-unit) * 4) calc(var(--spacing-unit) * 3);
+  background-color: var(--surface-alt);
+  border-top: 1px solid var(--bs-border-color);
+}
+
+aside dt {
+  margin-top: calc(var(--spacing-unit) * 2);
+  color: var(--primary-color);     /* término destacado, contraste 6.7:1 */
+}
+
+/* Cuando llegamos desde un enlace de las tarjetas, el término queda resaltado. */
+aside dt:target {
+  background-color: rgba(234, 88, 12, 0.15);
+  border-radius: 0.25rem;
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 992px) {
+  aside {
+    border-top: 0;
+    border-left: 1px solid var(--bs-border-color);
+  }
+}
+
+/* --- 5.6 Pie de página (footer): banda oscura --- */
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-unit) calc(var(--spacing-unit) * 3);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: calc(var(--spacing-unit) * 4) calc(var(--spacing-unit) * 3);
+  background-color: var(--text-main);
+  color: var(--surface);
+}
+
+footer p {
+  margin-bottom: 0;
+  color: rgba(255, 255, 255, 0.88);   /* sobre fondo oscuro: contraste >10:1 */
+}
+
+footer a {
+  display: inline-block;        /* para que el padding vertical aumente el objetivo */
+  padding: calc(var(--spacing-unit) * 1) 0;   /* 8 px: el enlace queda de ~36 px (WCAG 2.2: ≥24 px) */
+  color: var(--link-on-dark);          /* el azul principal no se ve sobre negro */
+}
+
+footer a:hover,
+footer a:focus-visible {
+  color: var(--surface);
+}
+
+/* --- 5.7 Video de la sección multimedia --- */
+.caja-video video {
+  width: 100%;                 /* ocupa todo el ancho de la columna */
+  height: auto;                /* mantiene la proporción 1280 x 720 */
+  background-color: var(--text-main);
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+/* --- 5.8 Caja del gráfico en canvas --- */
+.caja-grafico {
+  display: flex;               /* Flexbox: gráfico arriba, botón abajo a la izquierda */
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--spacing-unit) * 2);
+  padding: calc(var(--spacing-unit) * 3);
+  margin-bottom: 0;
+  background-color: var(--surface);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.caja-grafico canvas {
+  display: block;              /* evita el espacio fantasma de los elementos inline */
+  width: 100%;
+  height: 300px;               /* el JS se encarga de la densidad de píxeles */
+}
+
+.titulo-grafico {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+
+/* =========================================================================
+   6. MOVIMIENTO REDUCIDO
+   Si la persona configuró su sistema para reducir el movimiento, apagamos
+   las transiciones y animaciones. El hover de las tarjetas conserva solo el
+   cambio de sombra (no hay desplazamiento).
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card:hover,
+  .card:focus-within {
+    transform: none;
+  }
+}

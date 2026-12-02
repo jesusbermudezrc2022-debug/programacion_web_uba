@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Auxiliar: auditoría de accesibilidad con axe-core</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #fff; }
+    #panel { padding: 18px 24px; background: #0F172A; color: #fff; }
+    #panel h1 { font-size: 20px; margin: 0 0 6px; }
+    #panel p  { font-size: 15px; margin: 2px 0; color: #BFDBFE; }
+    #resultado { padding: 16px 24px; font-size: 16px; }
+    #resultado.ok { color: #166534; }
+    #resultado.mal { color: #991B1B; }
+    #detalle { padding: 0 24px 20px; font-size: 14px; color: #475569; }
+    iframe { display: block; width: 1100px; height: 640px; border: 0;
+             border-top: 1px solid #CBD5E1; }
+  </style>
+</head>
+<body>
+  <!-- Página auxiliar (no forma parte del sitio): carga el portal en un iframe,
+       ejecuta axe-core sobre él y muestra el resultado para poder capturarlo. -->
+  <div id="panel">
+    <h1>auditoría de accesibilidad — axe-core 4.10</h1>
+    <p>Objeto: documento completo del portal, reglas WCAG 2.0/2.1/2.2 niveles A y AA</p>
+  </div>
+  <div id="resultado">Ejecutando axe…</div>
+  <div id="detalle"></div>
+  <iframe id="f" src="../../../index.html" title="Portal auditado"></iframe>
+
+  <script>
+    (function () {
+      var iframe = document.getElementById('f');
+
+      function inyectarAxe(doc, cb) {
+        var s = doc.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js';
+        s.onload = cb;
+        s.onerror = function () {
+          document.getElementById('resultado').textContent =
+            'No se pudo cargar axe-core (sin red).';
+        };
+        doc.head.appendChild(s);
+      }
+
+      iframe.addEventListener('load', function () {
+        inyectarAxe(iframe.contentDocument, function () {
+          var win = iframe.contentWindow;
+          var doc = iframe.contentDocument;
+          // Recorre la página entera para que axe evalúe también el contenido
+          // que está fuera de pantalla (el contraste, por ejemplo).
+          win.scrollTo(0, doc.documentElement.scrollHeight);
+          setTimeout(function () {
+            win.scrollTo(0, 0);
+            setTimeout(ejecutar, 400);
+          }, 600);
+
+          function ejecutar() {
+            win.axe.run(win.document, {
+              runOnly: { type: 'tag',
+                         values: ['wcag2a', 'wcag2aa', 'wcag21a',
+                                  'wcag21aa', 'wcag22aa'] }
+            }).then(function (r) {
+              var div = document.getElementById('resultado');
+              var det = document.getElementById('detalle');
+              if (r.violations.length === 0) {
+                div.className = 'ok';
+                div.textContent =
+                  '0 violaciones · ' + r.passes.length + ' reglas aprobadas';
+              } else {
+                div.className = 'mal';
+                div.textContent = r.violations.length + ' violaciones';
+              }
+              det.textContent =
+                'Violaciones: ' + (r.violations.map(function (v) { return v.id; })
+                  .join(', ') || 'ninguna') +
+                ' · Incompletos: ' + r.incomplete.length +
+                ' · No aplicables: ' + r.inapplicable.length;
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
